@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EUDR Solution — Project Progress Update</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#13241D;
+    --canopy:#1C3A2E;
+    --canopy-2:#244A3A;
+    --frond:#3E8E5A;
+    --frond-light:#82C29A;
+    --fruit:#E0A33E;
+    --fruit-deep:#C98A28;
+    --clay:#C56B53;
+    --paper:#F6F4EC;
+    --paper-2:#FBFAF5;
+    --mist:#E3E0D4;
+    --line:#D7D3C5;
+    --slate:#5C6B63;
+    --slate-2:#7B887F;
+    --shadow:0 18px 50px -24px rgba(19,36,29,.45);
+    --serif:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'Space Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:var(--canopy);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Deck shell ---------- */
+  .deck{position:fixed;inset:0;}
+  .slide{
+    position:absolute;inset:0;
+    display:none;
+    padding:clamp(28px,5vw,80px);
+    background:var(--paper);
+    opacity:0;
+    overflow:auto;
+  }
+  .slide.active{display:flex;opacity:1;animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.slide.active{animation:none}}
+
+  .wrap{margin:auto;width:100%;max-width:1180px}
+
+  /* ---------- Type ---------- */
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--frond);font-weight:700;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--frond)}
+  h1{font-family:var(--serif);font-weight:600;line-height:1.02;letter-spacing:-.02em}
+  h2{font-family:var(--serif);font-weight:600;line-height:1.05;letter-spacing:-.015em;font-size:clamp(1.7rem,3.4vw,2.8rem);color:var(--ink)}
+  h3{font-family:var(--serif);font-weight:600;font-size:1.05rem;letter-spacing:-.01em}
+  p{line-height:1.6;color:var(--slate)}
+  .lead{font-size:clamp(1rem,1.5vw,1.18rem);color:var(--slate);max-width:62ch}
+  .mono{font-family:var(--mono)}
+
+  /* ---------- Cover ---------- */
+  .cover{background:var(--canopy);color:var(--paper);position:relative;overflow:hidden}
+  .cover .wrap{position:relative;z-index:2}
+  .cover h1{font-size:clamp(2.6rem,7vw,5.4rem);color:var(--paper);max-width:16ch}
+  .cover .eyebrow{color:var(--frond-light)}
+  .cover .eyebrow::before{background:var(--frond-light)}
+  .cover .lead{color:#C9D6CD;margin-top:26px}
+  .cover-meta{
+    margin-top:48px;display:flex;flex-wrap:wrap;gap:38px;
+    font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:#A7B8AE;
+  }
+  .cover-meta span{display:block;color:var(--frond-light);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+  .poly-bg{position:absolute;inset:0;z-index:1;opacity:.5}
+  .poly-bg svg{position:absolute;right:-6%;top:50%;transform:translateY(-50%);width:62%;height:auto;min-width:520px}
+
+  /* ---------- Generic header row ---------- */
+  .head{margin-bottom:30px}
+  .head h2{margin-top:14px}
+  .head .lead{margin-top:14px}
+
+  /* ---------- Stat / KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:8px}
+  .kpi{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:16px;
+    padding:24px 22px;position:relative;overflow:hidden;
+  }
+  .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--frond)}
+  .kpi.amber::after{background:var(--fruit)}
+  .kpi.clay::after{background:var(--clay)}
+  .kpi.canopy::after{background:var(--canopy)}
+  .kpi .num{font-family:var(--serif);font-size:clamp(2rem,4vw,2.9rem);font-weight:600;line-height:1;color:var(--ink)}
+  .kpi .lab{margin-top:10px;font-size:.82rem;color:var(--slate);line-height:1.4}
+  .kpi .sub{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--slate-2);margin-top:8px}
+
+  /* ---------- Cards / lists ---------- */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card h3{margin-bottom:10px;color:var(--ink)}
+  .card .ico{
+    width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+    background:rgba(62,142,90,.12);color:var(--frond);margin-bottom:14px;
+    font-family:var(--mono);font-weight:700;font-size:.9rem;
+  }
+  .card p{font-size:.92rem}
+
+  .steps{display:flex;flex-direction:column;gap:0}
+  .step{display:flex;gap:18px;padding:16px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+  .step:last-child{border-bottom:none}
+  .step .n{
+    flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    font-family:var(--mono);font-weight:700;font-size:.82rem;
+    background:var(--canopy);color:var(--paper);
+  }
+  .step .tx h3{font-size:.98rem;color:var(--ink)}
+  .step .tx p{font-size:.86rem;margin-top:3px}
+  .track-tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-left:10px;vertical-align:middle}
+  .track-mill{background:rgba(28,58,46,.1);color:var(--canopy)}
+  .track-plot{background:rgba(224,163,62,.18);color:var(--fruit-deep)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .chip{
+    font-family:var(--mono);font-size:.74rem;letter-spacing:.02em;
+    border:1px solid var(--line);background:var(--paper-2);border-radius:999px;
+    padding:9px 15px;color:var(--ink);display:flex;align-items:center;gap:9px;
+  }
+  .chip i{width:8px;height:8px;border-radius:2px;background:var(--frond);display:inline-block}
+
+  /* ---------- Chart ---------- */
+  .chart-box{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:18px;
+    padding:24px 26px;box-shadow:var(--shadow);
+  }
+  .chart-canvas{position:relative;width:100%;height:clamp(330px,52vh,520px)}
+  .chart-canvas.short{height:clamp(300px,46vh,440px)}
+  .chart-foot{margin-top:14px;font-size:.8rem;color:var(--slate);display:flex;align-items:center;gap:10px}
+  .chart-foot .mono{font-size:.72rem;color:var(--slate-2)}
+
+  .split{display:grid;grid-template-columns:1.45fr 1fr;gap:30px;align-items:center}
+  .legend{display:flex;flex-direction:column;gap:14px}
+  .legend .li{display:flex;gap:12px;align-items:flex-start}
+  .legend .sw{flex:none;width:14px;height:14px;border-radius:4px;margin-top:3px}
+  .legend .li b{font-family:var(--serif);font-weight:600;color:var(--ink);display:block;font-size:.98rem}
+  .legend .li span{font-size:.84rem;color:var(--slate)}
+
+  /* ---------- Table ---------- */
+  .tbl-shell{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper-2)}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  thead th{
+    background:var(--canopy);color:var(--paper);
+    font-family:var(--mono);font-weight:400;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;
+    padding:13px 12px;text-align:left;
+  }
+  thead th.r,tbody td.r{text-align:right;font-variant-numeric:tabular-nums}
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--mist);color:var(--ink)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:rgba(227,224,212,.28)}
+  tbody td.name{font-family:var(--serif);font-weight:500}
+  .pill{font-family:var(--mono);font-size:.64rem;letter-spacing:.04em;padding:4px 9px;border-radius:999px;white-space:nowrap;display:inline-block}
+  .pill.ready{background:rgba(62,142,90,.15);color:#2C6B41}
+  .pill.wait{background:rgba(224,163,62,.18);color:#9A6A12}
+  .pill.repair{background:rgba(197,107,83,.16);color:#A24A33}
+  .bar-cell{display:flex;align-items:center;gap:9px}
+  .bar-cell .track{flex:1;height:7px;border-radius:99px;background:var(--mist);overflow:hidden;min-width:46px}
+  .bar-cell .fill{height:100%;border-radius:99px}
+  .bar-cell .pct{font-family:var(--mono);font-size:.72rem;color:var(--slate);width:42px;text-align:right}
+
+  /* ---------- SJIM finding ---------- */
+  .finding{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+  .big-stat{
+    background:var(--canopy);color:var(--paper);border-radius:20px;padding:40px 36px;position:relative;overflow:hidden;
+  }
+  .big-stat .poly{position:absolute;right:-30px;bottom:-30px;opacity:.18}
+  .big-stat .figure{font-family:var(--serif);font-weight:600;font-size:clamp(3.4rem,8vw,5.6rem);line-height:.92;color:var(--fruit)}
+  .big-stat .desc{margin-top:14px;color:#CBD8CF;font-size:.98rem;max-width:30ch;line-height:1.5}
+  .big-stat .frac{font-family:var(--mono);font-size:.8rem;letter-spacing:.06em;color:var(--frond-light);margin-top:18px}
+
+  .note{display:flex;gap:14px;padding:16px 18px;border-radius:12px;background:rgba(62,142,90,.08);border:1px solid rgba(62,142,90,.25)}
+  .note .mk{flex:none;font-family:var(--mono);font-weight:700;color:var(--frond);font-size:.9rem}
+  .note p{font-size:.9rem;color:var(--ink)}
+
+  .mill-table td{font-size:.82rem}
+  .mill-id{font-family:var(--mono);font-size:.74rem;color:var(--slate)}
+
+  /* ---------- Closing ---------- */
+  .closing{background:var(--canopy);color:var(--paper)}
+  .closing h2{color:var(--paper)}
+  .closing .eyebrow{color:var(--frond-light)}
+  .closing .eyebrow::before{background:var(--frond-light)}
+  .closing p{color:#C9D6CD}
+  .next-list{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+  .next{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .next:last-child{border-bottom:none}
+  .next .n{font-family:var(--mono);color:var(--frond-light);font-weight:700;font-size:.82rem;flex:none;width:34px}
+  .next h3{color:var(--paper);font-size:1.02rem}
+  .next p{color:#A7B8AE;font-size:.88rem;margin-top:4px}
+
+  /* ---------- Nav ---------- */
+  .topbar{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.12);z-index:50}
+  .topbar .fill{height:100%;background:var(--frond);width:0;transition:width .4s ease}
+  .nav{
+    position:fixed;bottom:22px;right:26px;z-index:60;
+    display:flex;align-items:center;gap:10px;
+    background:rgba(19,36,29,.82);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 9px;
+  }
+  .nav button{
+    width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;
+    background:transparent;color:var(--paper);font-size:1rem;display:grid;place-items:center;
+    transition:background .2s;
+  }
+  .nav button:hover{background:rgba(255,255,255,.14)}
+  .nav button:disabled{opacity:.32;cursor:default}
+  .nav .count{font-family:var(--mono);font-size:.74rem;color:#BFD0C6;padding:0 6px;letter-spacing:.05em;min-width:52px;text-align:center}
+  .hint{
+    position:fixed;bottom:26px;left:26px;z-index:60;
+    font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);
+  }
+  .slide:not(.cover):not(.closing) ~ .hint{color:var(--slate-2)}
+  :focus-visible{outline:2px solid var(--frond);outline-offset:3px}
+
+  @media (max-width:860px){
+    .kpis{grid-template-columns:1fr 1fr}
+    .grid-2,.grid-3,.split,.finding{grid-template-columns:1fr}
+    .split .legend{order:2}
+    .hint{display:none}
+    table{font-size:.74rem}
+    thead th,tbody td{padding:9px 8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="fill" id="progress"></div></div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 — COVER -->
+  <section class="slide cover active">
+    <div class="poly-bg">
+      <svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#82C29A" stroke-width="1.2">
+          <polygon points="300,40 470,130 470,330 300,420 130,330 130,130" />
+          <polygon points="300,120 410,180 410,300 300,360 190,300 190,180" />
+          <polygon points="300,190 360,225 360,295 300,330 240,295 240,225" />
+          <path d="M300 40 L300 420 M130 130 L470 330 M470 130 L130 330" stroke-opacity=".5"/>
+        </g>
+        <g fill="#82C29A">
+          <circle cx="300" cy="40" r="5"/><circle cx="470" cy="130" r="5"/>
+          <circle cx="470" cy="330" r="5"/><circle cx="300" cy="420" r="5"/>
+          <circle cx="130" cy="330" r="5"/><circle cx="130" cy="130" r="5"/>
+          <circle cx="300" cy="225" r="4" fill="#E0A33E"/>
+        </g>
+      </svg>
+    </div>
+    <div class="wrap">
+      <div class="eyebrow">EUDR Solution · Progress Update</div>
+      <h1>Palm Oil Plot Mapping &amp; EUDR Compliance</h1>
+      <p class="lead">A status review across all supply chains — plot readiness, compliance analysis, risk classification, and upload to the TRACT traceability platform.</p>
+      <div class="cover-meta">
+        <div><span>Scope</span>11 supply chains · 595 mills</div>
+        <div><span>Workstream</span>Plot mapping → EUDR analysis → TRACT</div>
+        <div><span>Prepared for</span>Client Review</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 — AGENDA -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Agenda</div>
+        <h2>What this review covers</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="ico">01</div><h3>Scope &amp; method</h3><p>The objective of the engagement and how each plot moves from mapping to a compliance decision.</p></div>
+        <div class="card"><div class="ico">02</div><h3>Progress overview</h3><p>Where every supply chain stands today across plot readiness and TRACT upload.</p></div>
+        <div class="card"><div class="ico">03</div><h3>Visual breakdown</h3><p>Charts on mill volume, pipeline stage, upload status, and overall readiness.</p></div>
+        <div class="card"><div class="ico">04</div><h3>Detailed status table</h3><p>The full per-supply-chain record in a single view.</p></div>
+        <div class="card"><div class="ico">05</div><h3>SJIM data reconciliation</h3><p>A finding from aligning the 2024 and 2025 supply base, and its effect on TRACT.</p></div>
+        <div class="card"><div class="ico">06</div><h3>Next steps</h3><p>Recommended actions to close the remaining gaps.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 — SCOPE -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Scope &amp; Objective</div>
+        <h2>From plot to a compliance decision</h2>
+        <p class="lead">For each supply chain we map the planted area, test every plot against EUDR, classify the outcome, and pass compliant plots through to TRACT.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1 · Map the planted area</h3>
+          <p style="margin-bottom:14px">Plot coverage is captured across three producer types:</p>
+          <div class="chips">
+            <span class="chip"><i></i>Company estates</span>
+            <span class="chip"><i style="background:var(--fruit)"></i>Scheme smallholders</span>
+            <span class="chip"><i style="background:var(--clay)"></i>Independent smallholders</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>2 · Test against EUDR</h3>
+          <p>Every plot is analysed for deforestation-free status and legality against the EUDR cut-off, then sorted into one of <b style="color:var(--ink)">six risk-mitigation categories</b>. Plots that come out compliant proceed to the platform.</p>
+        </div>
+        <div class="card" style="grid-column:1/-1;background:var(--canopy);border-color:var(--canopy)">
+          <h3 style="color:var(--paper)">3 · Upload compliant plots to TRACT</h3>
+          <p style="color:#C9D6CD">TRACT is the traceability platform that maps the supply chain from mill to port. Compliant records are uploaded in two parts — the <b style="color:var(--frond-light)">mill master data</b> and the <b style="color:var(--frond-light)">plot GeoJSON polygons</b> — to support the client's due-diligence reporting.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 — METHOD / WORKFLOW -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Method</div>
+        <h2>Two parallel tracks per supply chain</h2>
+        <p class="lead">Mill identification and plot processing run side by side. Each ends with an upload to TRACT, which is why progress on the two tracks can differ for the same supply chain.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:var(--canopy)">Mill track <span class="track-tag track-mill">Master data</span></h3>
+          <div class="steps" style="margin-top:6px">
+            <div class="step"><div class="n">A</div><div class="tx"><h3>Identify mills</h3><p>Compile the mill list supplying the chain, with node and UML identifiers.</p></div></div>
+            <div class="step"><div class="n">B</div><div class="tx"><h3>Upload master data</h3><p>Register the mill records on TRACT.</p></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--fruit-deep)">Plot track <span class="track-tag track-plot">GeoJSON</span></h3>
+          <div class="steps" style="margin-top:6px">
+            <div class="step"><div class="n">1</div><div class="tx"><h3>Plot ready</h3><p>Planted-area polygons collected and prepared.</p></div></div>
+            <div class="step"><div class="n">2</div><div class="tx"><h3>Plot analysed</h3><p>Each plot tested against EUDR criteria.</p></div></div>
+            <div class="step"><div class="n">3</div><div class="tx"><h3>Plot filtered</h3><p>Sorted into the six risk categories; compliant plots kept.</p></div></div>
+            <div class="step"><div class="n">4</div><div class="tx"><h3>Upload GeoJSON</h3><p>Compliant polygons uploaded to TRACT.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 — PROGRESS AT A GLANCE -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Progress at a glance</div>
+        <h2>Where the programme stands</h2>
+      </div>
+      <div class="kpis">
+        <div class="kpi canopy"><div class="num">11</div><div class="lab">Supply chains in scope</div><div class="sub">595 mills total</div></div>
+        <div class="kpi"><div class="num">5</div><div class="lab">Chains ready to upload plots</div><div class="sub">GeoJSON stage</div></div>
+        <div class="kpi amber"><div class="num">5</div><div class="lab">Chains awaiting plot data</div><div class="sub">In progress</div></div>
+        <div class="kpi clay"><div class="num">1</div><div class="lab">Chain repairing data structure</div><div class="sub">BNS</div></div>
+      </div>
+      <div class="kpis" style="margin-top:18px">
+        <div class="kpi"><div class="num">290</div><div class="lab">Mills with plots ready</div><div class="sub">≈ 49% of mills</div></div>
+        <div class="kpi canopy"><div class="num">372</div><div class="lab">Mills with master data on TRACT</div><div class="sub">≈ 63% of mills</div></div>
+        <div class="kpi amber"><div class="num">172</div><div class="lab">Mills with GeoJSON on TRACT</div><div class="sub">≈ 29% of mills</div></div>
+        <div class="kpi"><div class="num">7</div><div class="lab">SJIM records to retire on TRACT</div><div class="sub">See reconciliation</div></div>
+      </div>
+      <p style="font-size:.78rem;margin-top:18px;color:var(--slate-2)" class="mono">Mill counts derived from per-chain completion rates in the progress summary; rounded to whole mills.</p>
+    </div>
+  </section>
+
+  <!-- 6 — CHART: MILLS PER CHAIN -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Volume</div>
+        <h2>Mills per supply chain</h2>
+        <p class="lead">SJIM is by far the largest supply base, followed by PERMATA and JINLEE. Scale matters: the larger chains carry most of the remaining work.</p>
+      </div>
+      <div class="chart-box">
+        <div class="chart-canvas"><canvas id="cMills"></canvas></div>
+        <div class="chart-foot"><span class="mono">Source: Progress Summary — Total Mill</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 — CHART: PIPELINE PROGRESS -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Pipeline</div>
+        <h2>Completion by stage</h2>
+        <p class="lead">Each chain shown across three checkpoints. Plot readiness drives the GeoJSON upload; master data can advance independently.</p>
+      </div>
+      <div class="chart-box">
+        <div class="chart-canvas"><canvas id="cPipe"></canvas></div>
+        <div class="chart-foot"><span class="mono">Values are share of the supply chain's mills, 0–100%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 — CHART: TRACT UPLOAD -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">TRACT upload</div>
+        <h2>Master data vs. GeoJSON on TRACT</h2>
+        <p class="lead">Mill registration is generally ahead of plot upload — several chains have full master data but only partial GeoJSON, the main gap left to close.</p>
+      </div>
+      <div class="chart-box">
+        <div class="chart-canvas"><canvas id="cTract"></canvas></div>
+        <div class="chart-foot"><span class="mono">Share of each chain's mills uploaded to TRACT</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 — CHART: STATUS DONUT -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Readiness</div>
+        <h2>Supply-chain status</h2>
+      </div>
+      <div class="split">
+        <div class="chart-box">
+          <div class="chart-canvas short"><canvas id="cStatus"></canvas></div>
+        </div>
+        <div class="legend">
+          <div class="li"><span class="sw" style="background:var(--frond)"></span><div><b>Ready to upload — 5 chains</b><span>SUNRISE, DOMAS, YORGO, HOKHUAT, FGV. Plots prepared; upload in motion.</span></div></div>
+          <div class="li"><span class="sw" style="background:var(--fruit)"></span><div><b>Waiting for the plot — 5 chains</b><span>PERMATA, SJIM, NAM &amp; LTS, SEHCOM, JINLEE. Plot data still being collected or processed.</span></div></div>
+          <div class="li"><span class="sw" style="background:var(--clay)"></span><div><b>Repairing data structure — 1 chain</b><span>BNS. Data being restructured before plots can proceed.</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 — TABLE -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Detail</div>
+        <h2>Full progress by supply chain</h2>
+      </div>
+      <div class="tbl-shell">
+        <table id="progressTable">
+          <thead>
+            <tr>
+              <th>Supply chain</th>
+              <th class="r">Mills</th>
+              <th>Plot ready</th>
+              <th>Master data</th>
+              <th>GeoJSON</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody><!-- filled by JS --></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 — SJIM CONTEXT -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">SJIM · Data reconciliation</div>
+        <h2>Aligning the supply base across data years</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>The context</h3>
+          <p>SJIM's supply base is documented across two reference years. The initial TRACT upload was built from the <b style="color:var(--ink)">2024</b> mill set. Not every mill that supplied SJIM in 2024 also appears in the <b style="color:var(--ink)">2025</b> data.</p>
+        </div>
+        <div class="card">
+          <h3>The finding</h3>
+          <p>A check of the 2025 sourcing data against what is on TRACT shows <b style="color:var(--ink)">7 mills</b> that were registered from the 2024 set but no longer appear in the current 2025 supply base.</p>
+        </div>
+      </div>
+      <div class="note" style="margin-top:22px">
+        <div class="mk">→</div>
+        <p>This is a routine outcome of mapping a supply base that spans more than one data year. The records remain accurate for 2024; they simply fall outside the active 2025 scope and can be retired so TRACT reflects the current supply base.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 — SJIM NUMBERS -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">SJIM · The numbers</div>
+        <h2>How much of TRACT this affects</h2>
+      </div>
+      <div class="finding">
+        <div class="big-stat">
+          <svg class="poly" width="220" height="220" viewBox="0 0 200 200" fill="none">
+            <polygon points="100,15 175,55 175,145 100,185 25,145 25,55" stroke="#82C29A" stroke-width="1.5"/>
+            <polygon points="100,55 140,75 140,125 100,145 60,125 60,75" stroke="#E0A33E" stroke-width="1.5"/>
+          </svg>
+          <div class="figure">8.86%</div>
+          <div class="desc">of the SJIM records currently on TRACT are no longer part of the 2025 supply base.</div>
+          <div class="frac">7 of 79 uploaded records · 91.14% remain valid</div>
+        </div>
+        <div>
+          <div class="chart-box" style="box-shadow:none">
+            <div class="chart-canvas short" style="height:300px"><canvas id="cSjim"></canvas></div>
+          </div>
+          <p style="font-size:.82rem;margin-top:14px" class="mono">Measured against the 79 SJIM records on TRACT. Against the full 199-mill SJIM base, the 7 records represent 3.52%.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 — SJIM MILL LIST + ACTION -->
+  <section class="slide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">SJIM · Action</div>
+        <h2>Records to retire from TRACT</h2>
+        <p class="lead">The 7 mills below were present in the 2024 set but are outside the 2025 supply base. Recommended action: deactivate them on TRACT so the platform reflects the active supply chain.</p>
+      </div>
+      <div class="tbl-shell mill-table">
+        <table>
+          <thead>
+            <tr><th style="width:42px">#</th><th>Mill name</th><th>UML ID</th><th>Node ID</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">1</td><td class="name">Agrina Sawit Perdana</td><td class="mill-id">PO1000008580</td><td class="mill-id">2026-IDN-1000008580-1</td></tr>
+            <tr><td class="mono">2</td><td class="name">Gunung Sejahtera Dua Indah</td><td class="mill-id">PO1000004165</td><td class="mill-id">2026-IDN-1000004165-1</td></tr>
+            <tr><td class="mono">3</td><td class="name">Gunung Sejahtera Puti Pesona</td><td class="mill-id">PO1000004176</td><td class="mill-id">2026-IDN-1000004176-1</td></tr>
+            <tr><td class="mono">4</td><td class="name">Kresna Duta Agroindo</td><td class="mill-id">PO1000001765</td><td class="mill-id">2026-IDN-1000001765-1</td></tr>
+            <tr><td class="mono">5</td><td class="name">Mitra Ogan (PKS II)</td><td class="mill-id">PO1000010038</td><td class="mill-id">2026-IDN-1000010038-1</td></tr>
+            <tr><td class="mono">6</td><td class="name">Nirmala Agro Lestari</td><td class="mill-id">PO1000004932</td><td class="mill-id">2026-IDN-1000004932-1</td></tr>
+            <tr><td class="mono">7</td><td class="name">Tapian Nadenggan</td><td class="mill-id">PO1000001920</td><td class="mill-id">2026-IDN-1000001920-1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 — NEXT STEPS -->
+  <section class="slide closing">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Next steps</div>
+        <h2>Closing the remaining gaps</h2>
+      </div>
+      <div class="next-list">
+        <div class="next"><div class="n">01</div><div><h3>Retire the 7 SJIM records on TRACT</h3><p>Deactivate the out-of-scope 2024 mills so the platform reflects the 2025 supply base.</p></div></div>
+        <div class="next"><div class="n">02</div><div><h3>Complete GeoJSON upload for ready chains</h3><p>SUNRISE, DOMAS, HOKHUAT and FGV have master data in place; finish the plot polygon upload.</p></div></div>
+        <div class="next"><div class="n">03</div><div><h3>Advance plot collection for waiting chains</h3><p>Move PERMATA, SJIM, NAM &amp; LTS, SEHCOM and JINLEE from mill identification into plot readiness.</p></div></div>
+        <div class="next"><div class="n">04</div><div><h3>Resolve the BNS data structure</h3><p>Finish restructuring so BNS plots can enter the analysis pipeline.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="nav">
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <div class="count"><span id="cur">1</span> / <span id="tot">14</span></div>
+  <button id="next" aria-label="Next slide">›</button>
+</nav>
+<div class="hint">← → to navigate</div>
+
+<script>
+const DATA = [
+  {no:1, name:'SUNRISE', total:40, ready:1.00, md:1.00, geo:0.70, status:'ready'},
+  {no:2, name:'DOMAS', total:37, ready:1.00, md:0.7838, geo:0.00, status:'ready'},
+  {no:3, name:'PERMATA', total:100, ready:0.29, md:0.99, geo:0.29, status:'wait'},
+  {no:4, name:'BNS', total:24, ready:0.00, md:1.00, geo:0.00, status:'repair'},
+  {no:5, name:'YORGO', total:16, ready:1.00, md:0.9375, geo:0.9375, status:'ready'},
+  {no:6, name:'SJIM', total:199, ready:0.00, md:0.3869, geo:0.3869, status:'wait'},
+  {no:7, name:'NAM & LTS', total:4, ready:0.00, md:0.00, geo:0.00, status:'wait'},
+  {no:9, name:'SEHCOM', total:7, ready:0.4286, md:0.00, geo:0.00, status:'wait'},
+  {no:10, name:'HOKHUAT', total:34, ready:1.00, md:1.00, geo:0.2353, status:'ready'},
+  {no:11, name:'FGV', total:54, ready:1.00, md:1.00, geo:0.2778, status:'ready'},
+  {no:12, name:'JINLEE', total:80, ready:0.9625, md:0.00, geo:0.00, status:'wait'},
+];
+const C = {
+  canopy:'#1C3A2E', frond:'#3E8E5A', frondL:'#82C29A',
+  fruit:'#E0A33E', clay:'#C56B53', mist:'#E3E0D4', slate:'#5C6B63', ink:'#13241D'
+};
+const STATUS_LABEL = {ready:'Ready to upload', wait:'Waiting for the plot', repair:'Repairing data structure'};
+const STATUS_PILL = {ready:'ready', wait:'wait', repair:'repair'};
+const pct = v => Math.round(v*100) + '%';
+
+// ---------- build table ----------
+(function(){
+  const tb = document.querySelector('#progressTable tbody');
+  const barCell = (v,color) => `<div class="bar-cell"><div class="track"><div class="fill" style="width:${v*100}%;background:${color}"></div></div><span class="pct">${pct(v)}</span></div>`;
+  DATA.forEach(d=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="name">${d.name}</td>
+      <td class="r mono">${d.total}</td>
+      <td>${barCell(d.ready, C.frond)}</td>
+      <td>${barCell(d.md, C.canopy)}</td>
+      <td>${barCell(d.geo, C.fruit)}</td>
+      <td><span class="pill ${STATUS_PILL[d.status]}">${STATUS_LABEL[d.status]}</span></td>`;
+    tb.appendChild(tr);
+  });
+})();
+
+// ---------- chart defaults ----------
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = C.slate;
+const gridX = {grid:{color:'rgba(19,36,29,.07)'},border:{display:false}};
+const gridNone = {grid:{display:false},border:{display:false}};
+
+const charts = {};
+function once(id, fn){ if(charts[id]) return; charts[id]=fn(); }
+
+function chartMills(){
+  const sorted = [...DATA].sort((a,b)=>b.total-a.total);
+  return new Chart(document.getElementById('cMills'),{
+    type:'bar',
+    data:{labels:sorted.map(d=>d.name),
+      datasets:[{data:sorted.map(d=>d.total),backgroundColor:sorted.map(d=>d.name==='SJIM'?C.fruit:C.frond),borderRadius:6,maxBarThickness:46}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+' mills'}}},
+      scales:{x:gridNone,y:{...gridX,ticks:{callback:v=>v}}}}
+  });
+}
+
+function chartPipe(){
+  const labels = DATA.map(d=>d.name);
+  return new Chart(document.getElementById('cPipe'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Plot ready',data:DATA.map(d=>+(d.ready*100).toFixed(0)),backgroundColor:C.frondL,borderRadius:4,maxBarThickness:16},
+      {label:'Master data on TRACT',data:DATA.map(d=>+(d.md*100).toFixed(0)),backgroundColor:C.canopy,borderRadius:4,maxBarThickness:16},
+      {label:'GeoJSON on TRACT',data:DATA.map(d=>+(d.geo*100).toFixed(0)),backgroundColor:C.fruit,borderRadius:4,maxBarThickness:16},
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'rectRounded',padding:18}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.x+'%'}}},
+      scales:{x:{...gridX,max:100,ticks:{callback:v=>v+'%'}},y:gridNone}}
+  });
+}
+
+function chartTract(){
+  return new Chart(document.getElementById('cTract'),{
+    type:'bar',
+    data:{labels:DATA.map(d=>d.name),datasets:[
+      {label:'Master data',data:DATA.map(d=>+(d.md*100).toFixed(0)),backgroundColor:C.canopy,borderRadius:5,maxBarThickness:26},
+      {label:'GeoJSON',data:DATA.map(d=>+(d.geo*100).toFixed(0)),backgroundColor:C.fruit,borderRadius:5,maxBarThickness:26},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'rectRounded',padding:18}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y+'%'}}},
+      scales:{x:gridNone,y:{...gridX,max:100,ticks:{callback:v=>v+'%'}}}}
+  });
+}
+
+function chartStatus(){
+  return new Chart(document.getElementById('cStatus'),{
+    type:'doughnut',
+    data:{labels:['Ready to upload','Waiting for the plot','Repairing data structure'],
+      datasets:[{data:[5,5,1],backgroundColor:[C.frond,C.fruit,C.clay],borderColor:'#FBFAF5',borderWidth:4,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+' chains'}}}}
+  });
+}
+
+function chartSjim(){
+  return new Chart(document.getElementById('cSjim'),{
+    type:'doughnut',
+    data:{labels:['Valid for 2025','No longer in 2025 base'],
+      datasets:[{data:[72,7],backgroundColor:[C.frond,C.fruit],borderColor:'#FBFAF5',borderWidth:4,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'64%',
+      plugins:{legend:{position:'bottom',labels:{color:C.slate,boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'rectRounded',padding:16}},
+        tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+' records'}}}}
+  });
+}
+
+const CHART_BY_SLIDE = {5:()=>once('mills',chartMills),6:()=>once('pipe',chartPipe),7:()=>once('tract',chartTract),8:()=>once('status',chartStatus),11:()=>once('sjim',chartSjim)};
+
+// ---------- deck nav ----------
+const slides = [...document.querySelectorAll('.slide')];
+const total = slides.length;
+let i = 0;
+document.getElementById('tot').textContent = total;
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const progress = document.getElementById('progress');
+const cur = document.getElementById('cur');
+
+function show(n){
+  i = Math.max(0, Math.min(total-1, n));
+  slides.forEach((s,idx)=>s.classList.toggle('active', idx===i));
+  cur.textContent = i+1;
+  progress.style.width = ((i+1)/total*100)+'%';
+  prevBtn.disabled = i===0;
+  nextBtn.disabled = i===total-1;
+  if(CHART_BY_SLIDE[i]) setTimeout(CHART_BY_SLIDE[i], 60);
+  slides[i].scrollTop = 0;
+}
+nextBtn.onclick = ()=>show(i+1);
+prevBtn.onclick = ()=>show(i-1);
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(i+1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1);}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(total-1);}
+});
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.changedTouches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>60){ dx<0?show(i+1):show(i-1); }
+},{passive:true});
+
+show(0);
+</script>
+</body>
+</html>
